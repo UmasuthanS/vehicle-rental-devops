@@ -7,3 +7,17 @@ dist/
 coverage/
 playwright-report/
 test-results/
+
+# Terraform state and local configuration can contain sensitive data.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+.terraform.tfstate.lock.info
+*.pem
+*.key

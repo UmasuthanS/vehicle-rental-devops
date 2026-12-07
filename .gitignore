@@ -21,3 +21,6 @@ crash.*.log
 .terraform.tfstate.lock.info
 *.pem
 *.key
+
+# Tracked production environment template (never commit actual secrets).
+!.env.prod.example

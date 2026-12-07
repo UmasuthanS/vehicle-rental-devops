@@ -8,6 +8,11 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    // For a single trusted main-branch Pipeline from SCM.
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
+
     stages {
 
         stage('Checkout GitHub Repository') {
@@ -159,15 +164,32 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to Azure VM') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'AZURE_SSH_KEY', usernameVariable: 'AZURE_USER'),
+                    file(credentialsId: 'azure-vm-known-hosts', variable: 'AZURE_KNOWN_HOSTS'),
+                    string(credentialsId: 'azure-vm-host', variable: 'AZURE_HOST'),
+                    string(credentialsId: 'vehicle-frontend-url', variable: 'FRONTEND_URL'),
+                    usernamePassword(credentialsId: 'dockerhub-pull-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PULL_TOKEN'),
+                    string(credentialsId: 'vehicle-db-password', variable: 'DB_PASSWORD'),
+                    string(credentialsId: 'vehicle-jwt-secret', variable: 'JWT_SECRET'),
+                    string(credentialsId: 'vehicle-mysql-root-password', variable: 'MYSQL_ROOT_PASSWORD')
+                ]) {
+                    sh 'sh scripts/deploy-azure.sh'
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Vehicle Rental CI Pipeline completed successfully!'
+            echo 'Vehicle Rental CI/CD Pipeline completed successfully!'
         }
 
         failure {
-            echo 'Vehicle Rental CI Pipeline failed. Check Console Output.'
+            echo 'Vehicle Rental CI/CD Pipeline failed. Check Console Output.'
         }
 
         always {

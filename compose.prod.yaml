@@ -1,0 +1,52 @@
+name: vehicle-rental
+
+services:
+  database:
+    image: ${DOCKER_USER:?Required}/vehicle-rental-database:${IMAGE_TAG:?Required}
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-vehicle_rental}
+      MYSQL_USER: ${DB_USER:-vehicle_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -e "SELECT id FROM users LIMIT 0" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 30
+    restart: unless-stopped
+
+  backend:
+    image: ${DOCKER_USER:?Required}/vehicle-rental-backend:${IMAGE_TAG:?Required}
+    environment:
+      PORT: "5000"
+      DB_HOST: database
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-vehicle_rental}
+      DB_USER: ${DB_USER:-vehicle_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Required}
+      JWT_SECRET: ${JWT_SECRET:?Required}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      FRONTEND_URL: ${FRONTEND_URL:?Required}
+      NODE_ENV: ${NODE_ENV:?Required}
+    depends_on:
+      database:
+        condition: service_healthy
+        restart: true
+    init: true
+    restart: unless-stopped
+
+  frontend:
+    image: ${DOCKER_USER:?Required}/vehicle-rental-frontend:${IMAGE_TAG:?Required}
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

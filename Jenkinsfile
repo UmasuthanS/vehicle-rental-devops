@@ -137,7 +137,7 @@ pipeline {
                             -u "$DOCKER_USER" \
                             --password-stdin
 
-                        for SERVICE in frontend backend database
+                        for SERVICE in frontend backend 
                         do
                             LOCAL_IMAGE="vehicle-rental-${SERVICE}:local"
 

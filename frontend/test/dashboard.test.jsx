@@ -131,3 +131,4 @@ describe('Customer Dashboard', () => {
     expect(getMyReservations).not.toHaveBeenCalled()
   })
 })
+

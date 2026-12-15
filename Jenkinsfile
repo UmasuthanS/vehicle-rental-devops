@@ -31,7 +31,18 @@ pipeline {
                 '''
             }
         }
-
+	stage('Terraform Validation') {
+   		steps {
+       		 dir('terraform') {
+           		 sh '''
+        	        terraform version
+        	        terraform init -backend=false -input=false
+        	        terraform fmt -check
+        	        terraform validate
+        	    '''
+      		  }
+   		 }
+		}
         stage('Backend Tests') {
             steps {
                 sh '''
